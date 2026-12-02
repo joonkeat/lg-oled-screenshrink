@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="https://www.buymeacoffee.com/joonkeat"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20coffee&emoji=&slug=joonkeat&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff" alt="Buy me a coffee" /></a>
+</p>
+
 # ScreenShrink
 
 **Hide damaged edges on an LG OLED TV by shrinking the picture a few pixels.**
