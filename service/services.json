@@ -1,0 +1,10 @@
+{
+  "id": "org.homebrew.screenshrink.service",
+  "description": "ScreenShrink root service: shrinks the whole picture to hide damaged panel edges",
+  "services": [
+    {
+      "name": "org.homebrew.screenshrink.service",
+      "description": "ScreenShrink root service"
+    }
+  ]
+}

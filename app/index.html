@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ScreenShrink</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root">
+  <header>
+    <h1>ScreenShrink</h1>
+    <div id="badge" class="badge">…</div>
+  </header>
+
+  <main>
+    <section id="controls" aria-label="Settings">
+      <div class="row" data-key="enabled"><span class="label">Shrink picture</span><span class="value"></span></div>
+      <div class="row" data-key="mode"><span class="label">Method</span><span class="value"></span></div>
+      <div class="row" data-key="preset" data-mode="margins"><span class="label">Protect edges</span><span class="value"></span></div>
+      <div class="row" data-key="amount" data-mode="margins" data-preset-only="1"><span class="label">Border size</span><span class="value"></span></div>
+      <div class="row" data-key="top" data-mode="margins" data-custom-only="1"><span class="label">Top</span><span class="value"></span></div>
+      <div class="row" data-key="bottom" data-mode="margins" data-custom-only="1"><span class="label">Bottom</span><span class="value"></span></div>
+      <div class="row" data-key="left" data-mode="margins" data-custom-only="1"><span class="label">Left</span><span class="value"></span></div>
+      <div class="row" data-key="right" data-mode="margins" data-custom-only="1"><span class="label">Right</span><span class="value"></span></div>
+      <div class="row" data-key="targetInches" data-mode="size"><span class="label">Picture size</span><span class="value"></span></div>
+      <div class="row" data-key="panelInches"><span class="label">Panel size</span><span class="value"></span></div>
+      <div class="row" data-key="videoFix"><span class="label">Shrink streaming video</span><span class="value"></span></div>
+      <div class="row" data-key="autostart"><span class="label">Start at boot</span><span class="value"></span></div>
+      <div class="buttons">
+        <button class="row btn primary" data-action="apply">Apply</button>
+        <button class="row btn" data-action="revert">Full screen</button>
+        <button class="row btn" data-action="pattern">Test pattern</button>
+        <button class="row btn" data-action="diag">Diagnostics</button>
+        <button class="row btn wide" data-action="exit">Hide</button>
+      </div>
+    </section>
+
+    <section id="preview" aria-label="Preview">
+      <div id="panel"><div id="picture"><span>picture</span></div></div>
+      <dl id="readout"></dl>
+      <p class="hint">▲▼ select · ◀▶ change · OK apply · <span class="red">●</span> RED = full screen · <span class="yellow">●</span> YELLOW = test pattern · BACK = hide</p>
+    </section>
+  </main>
+
+  <div id="pattern" class="hidden">
+    <canvas id="ruler" width="1920" height="1080"></canvas>
+    <div id="pattern-label"></div>
+  </div>
+
+  <div id="modal" class="hidden">
+    <div class="card">
+      <h2 id="modal-title">Keep this size?</h2>
+      <p class="sub">The coloured area is the visible picture. Its edges should be well clear of the damage.</p>
+      <p id="modal-body"></p>
+      <div class="buttons inline">
+        <button class="btn primary" data-modal="ok">Keep</button>
+        <button class="btn" data-modal="cancel">Revert</button>
+      </div>
+      <p class="hintline">◀▶ choose · ▲▼ change test colour</p>
+    </div>
+  </div>
+
+  <pre id="diag" class="hidden"></pre>
+  <div id="toast" class="hidden"></div>
+</div>
+<script src="geometry.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
