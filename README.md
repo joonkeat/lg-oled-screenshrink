@@ -151,6 +151,10 @@ ScreenShrink only hides the damage; it doesn't stop it spreading.
 - [webosbrew](https://www.webosbrew.org) and the openlgtv community, for the Homebrew Channel and for making rooted webOS TVs possible at all
 - [rootmy.tv](https://rootmy.tv)
 
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 ## License
 
 MIT

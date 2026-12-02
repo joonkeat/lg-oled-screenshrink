@@ -1,0 +1,72 @@
+# Changelog
+
+All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
+
+## 2.4.1 — 2026-12-02
+
+- Tightened the spacing on the settings screen. With *Custom* edges selected, the *Hide* button was pushed off the bottom of the screen; everything now fits.
+- Added screenshots, a full README and an MIT licence for the public release.
+
+## 2.4.0 — 2026-11-01
+
+- **YouTube video now stays inside the border.** The TV reports video window positions in 4K panel pixels but expects new positions in 1920×1080 screen pixels. ScreenShrink was sending 4K values, which the TV rejected. It now sends the right units.
+- When a video window does need fixing, it's only corrected once. ScreenShrink steps in again only if the app resets it to full screen (after a seek, for example).
+- Clearer log messages when a video window can't be moved.
+- `screenshrink.sh video-test`: checks whether a playing app's video window can be moved.
+
+## 2.3.0 — 2026-11-01
+
+- New **Shrink streaming video** setting (on by default). Some streaming apps place their video full screen on their own, ignoring the shrink. ScreenShrink now watches for this and moves the video back inside the border.
+- Turning the setting on or off takes effect immediately, without restarting the display.
+- Netflix was confirmed to follow the shrink without any help.
+
+## 2.2.0 — 2026-11-01
+
+- **The *Keep / Revert* prompt now reliably appears after Apply.** Previously the TV's home screen could open on top of it, leaving nothing to press until the change reverted itself.
+  - A TV system pop-up now asks *Keep* or *Revert*, whichever app is in front.
+  - ScreenShrink also keeps reopening on the edge ruler until it's actually on screen.
+- More time to decide: 45 seconds instead of 30.
+- Pressing *Keep* on either the pop-up or the app now counts. The app no longer runs its own separate countdown.
+
+## 2.1.0 — 2026-11-01
+
+- **Fixed a large black gap on the right side of the screen.** When the shrunk size wasn't exactly 16:9, webOS pinned the picture to the left. ScreenShrink now always keeps 16:9, and the *Keep aspect ratio* option has been removed.
+- `screenshrink.sh probe-app`: collects details about how a streaming app draws its picture, to help with troubleshooting.
+
+## 2.0.0 — 2026-11-01
+
+**The first version that actually shrinks the picture.**
+
+- Found out how LG's display system works:
+  - It reads its screen size only when it starts up.
+  - The size is centred automatically, and the offset values shift it away from the centre.
+- Applying a size now saves it and restarts the TV's display system. The screen goes black for about 10 seconds, then everything (home, menus, apps, live TV) is drawn inside the border.
+- The size is applied automatically at every power-on.
+- The background service now handles *Keep / Revert*, so a change is undone even if the app has closed.
+- Picture sizes are rounded to even numbers so the picture centres cleanly.
+- `screenshrink.sh` rewritten for checking, setting and resetting the size over SSH, including a quick `off` to restore full screen.
+
+## 1.2.0 — 2026-10-31
+
+- The app can open straight into a full-screen test pattern, so you can see the result after the display restarts instead of a black screen.
+- New `lsm-test.sh` test script.
+  - This is how we found that the display system reads its size only at startup, and only from the TV's config setting.
+  - A later round of tests showed how the size and offset values behave.
+
+## 1.1.0 — 2026-10-31
+
+- **Test patterns:** solid colours and an *Edge ruler* with lines every 10 pixels, for measuring how deep the damage goes. Open them with the **yellow** button.
+- The test pattern is shown behind the *Keep / Revert* prompt, so you can judge the edges before deciding.
+- **Diagnostics** now runs a much deeper system check and saves it to a file you can share.
+
+## 1.0.0 — 2026-10-31
+
+First release.
+
+- Settings screen driven by the remote, with these settings:
+  - which edges to protect (top, bottom, top + bottom, all sides or custom)
+  - border size in pixels, shown in millimetres too
+  - a target screen size in inches
+- Background service with root access through the Homebrew Channel, a start-at-boot option and a *Keep / Revert* safety prompt.
+- `screenshrink.sh` for testing and recovery over SSH.
+- **Known issue:** the size was saved correctly, but the picture didn't change, because the TV only reads the setting when its display system starts. Fixed in 2.0.0.
