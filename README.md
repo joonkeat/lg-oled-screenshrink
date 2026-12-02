@@ -43,6 +43,10 @@ The edge ruler (lines every 10 px) and solid-colour test patterns help you measu
 
 *Screenshots are rendered at the TV's 1920×1080 UI resolution with sample settings.*
 
+| Before | After |
+|---|---|
+| ![Before](docs/screenshots/8-before-shrink.png) | ![After](docs/screenshots/9-after-shrink.png) |
+
 ## Tested on
 
 | | |
