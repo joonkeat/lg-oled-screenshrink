@@ -49,16 +49,15 @@ The edge ruler (lines every 10 px) and solid-colour test patterns help you measu
 
 ## Tested on
 
-| | |
-|---|---|
-| TV | LG OLED55A1PTA (55" A1, 2021) |
-| webOS | 6.5.3 (webOS 6) |
-| Root | webOS Homebrew Channel with root, SSH enabled |
+| TV | webOS | Status |
+|---|---|---|
+| LG OLED55A1PTA (A1, 2021) | 6.5.3 (webOS 6) | Works: home, menus, live TV, Netflix, YouTube (my TV) |
+| LG OLED55CX6LA (CX, 2020) | webOS 5, firmware 04.63.25 | Works, reported by a user; HDMI fixed in 2.5.0 ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)) |
+| LG OLED55B9 (B9, 2019) | webOS 4.x | Fix for *Apply* in 2.5.0, waiting for confirmation ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)) |
 
-Confirmed working: home screen, LG menus, live TV, Netflix, YouTube.
-Not yet confirmed: HDMI inputs (they should behave like live TV, but I haven't checked).
+All TVs need root via the webOS Homebrew Channel, ideally with SSH enabled.
 
-Other 2021 LG OLEDs on webOS 6 (B1, C1, G1) use the same software, so they will probably work, but I can't promise that. If you try it on another model, please open an issue and say how it went.
+Other LG OLEDs from 2019 onwards will probably work, but I can't promise that. If you try it on another model, please open an issue and say how it went.
 
 ## What you need
 
@@ -67,12 +66,12 @@ Other 2021 LG OLEDs on webOS 6 (B1, C1, G1) use the same software, so they will 
 
 ## Installing
 
-1. Download `org.homebrew.screenshrink_2.4.1_all.ipk` from the `dist` folder.
+1. Download `org.homebrew.screenshrink_2.5.0_all.ipk` from the `dist` folder.
 2. Copy it to the TV and install it:
    ```sh
-   scp org.homebrew.screenshrink_2.4.1_all.ipk root@<tv-ip>:/tmp/
+   scp org.homebrew.screenshrink_2.5.0_all.ipk root@<tv-ip>:/tmp/
    ssh root@<tv-ip> 'luna-send -i -f luna://com.webos.appInstallService/dev/install \
-     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.4.1_all.ipk\",\"subscribe\":true}"'
+     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.5.0_all.ipk\",\"subscribe\":true}"'
    ```
    You can also install it with webOS Dev Manager or any other tool you normally use for homebrew `.ipk` files.
 3. Open **ScreenShrink** from the app list once. On first launch it asks the Homebrew Channel to give its background service root access. Do this again after every reinstall.

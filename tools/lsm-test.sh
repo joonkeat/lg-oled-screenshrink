@@ -18,6 +18,18 @@ ENVF=/var/systemd/system/env/surface-manager.env
 BAK=/tmp/surface-manager.env.screenshrink-bak
 NOFILE=/tmp/surface-manager.env.screenshrink-nofile
 UNIT=surface-manager-daemon.service
+
+restart_display() {
+  # systemd on webOS 5+, upstart on webOS 3/4
+  if command -v systemctl >/dev/null 2>&1 && { [ -f /lib/systemd/system/$UNIT ] || [ -f /etc/systemd/system/$UNIT ]; }; then
+    systemctl restart "$UNIT"
+  elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then
+    initctl restart surface-manager 2>/dev/null || { initctl stop surface-manager; initctl start surface-manager; }
+  else
+    pkill -f "^/usr/bin/surface-manager"
+  fi
+}
+
 KEY=com.webos.surfacemanager.compositorGeometry
 FULL=1920x1080+0+0r0s1
 APP=org.homebrew.screenshrink
@@ -58,11 +70,11 @@ pause_service() {
 
 restart_lsm() {
   say "restarting compositor ..."
-  systemctl restart "$UNIT"
+  restart_display
   i=0; while [ $i -lt 20 ]; do [ -f /tmp/lsm-ready ] && [ -n "$(lsm_pid)" ] && break; sleep 1; i=$((i+1)); done
   sleep 4
   P=$(lsm_pid)
-  say "compositor pid=$P active=$(systemctl is-active $UNIT 2>/dev/null)"
+  say "compositor pid=$P "
   [ -n "$P" ] && say "compositor sees: $(tr '\0' '\n' < /proc/$P/environ | grep '^WEBOS_COMPOSITOR_GEOMETRY=')"
 }
 

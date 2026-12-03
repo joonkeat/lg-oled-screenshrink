@@ -2,6 +2,14 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.5.0 — 2026-12-03
+
+- **HDMI picture on webOS 5 (e.g. LG CX) now lands in the right place** ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)). On some TVs, an HDMI input gets the shrunk size but stays stuck in the top-left corner. ScreenShrink now spots a correctly sized but misplaced video window and moves it into position. Thanks to @Mesyme for the detailed report and the fix.
+- **Apply should now work on older webOS (e.g. 2019 B9 / webOS 4.x)** ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). ScreenShrink restarted the display with `systemctl`, which older webOS doesn't have. It now uses the right method for each webOS version and no longer waits for a file that older versions don't create. Waiting for confirmation from the reporter.
+- If the TV keeps undoing a video window fix, ScreenShrink stops after a few tries instead of retrying forever.
+- Diagnostics now show the webOS version and which init system the TV uses, to make bug reports easier.
+- The SSH tools (`screenshrink.sh`, `lsm-test.sh`) work on older webOS too.
+
 ## 2.4.1 — 2026-12-02
 
 - Tightened the spacing on the settings screen. With *Custom* edges selected, the *Hide* button was pushed off the bottom of the screen; everything now fits.

@@ -210,16 +210,37 @@ function runningGeometry() {
   return null;
 }
 
+/*
+ * Restart the compositor with whatever init system this webOS uses:
+ *   webOS 5+  : systemd   (surface-manager-daemon.service)
+ *   webOS 3/4 : upstart   (/etc/init/surface-manager.conf)
+ * Falls back to killing the process and letting its supervisor respawn it.
+ */
+var RESTART_SCRIPT = [
+  'if command -v systemctl >/dev/null 2>&1 && { [ -f /lib/systemd/system/' + LSM_UNIT + ' ] || [ -f /etc/systemd/system/' + LSM_UNIT + ' ]; }; then',
+  '  echo "init: systemd"; systemctl restart ' + LSM_UNIT,
+  'elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then',
+  '  echo "init: upstart"; initctl restart surface-manager 2>/dev/null || { initctl stop surface-manager; initctl start surface-manager; }',
+  'else',
+  '  echo "init: unknown, killing compositor for respawn"; pkill -f "^/usr/bin/surface-manager" || exit 3',
+  'fi'
+].join('\n');
+
 function restartCompositor() {
   var before = compositorPid();
   log('restarting compositor (pid ' + before + ')');
-  return sh('systemctl restart ' + LSM_UNIT, 30000).then(function (r) {
-    if (r.code !== 0) throw new Error('systemctl restart failed: ' + (r.stderr || r.stdout).trim());
+  return sh(RESTART_SCRIPT, 30000).then(function (r) {
+    log('restart: ' + (r.stdout + r.stderr).trim().replace(/\s+/g, ' '));
+    if (r.code !== 0) throw new Error('could not restart the display (' + (r.stderr || r.stdout).trim() + ')');
     var tries = 0;
     function wait() {
       var pid = compositorPid();
-      if (pid && pid !== before && fs.existsSync('/tmp/lsm-ready')) return sleep(3000).then(function () { return pid; });
-      if (++tries > 40) throw new Error('compositor did not come back within 20 s');
+      // /tmp/lsm-ready exists on webOS 6; older versions may not create it, so a new pid
+      // plus a short settle time is enough there.
+      if (pid && pid !== before && (fs.existsSync('/tmp/lsm-ready') || tries >= 8)) {
+        return sleep(3000).then(function () { return pid; });
+      }
+      if (++tries > 60) throw new Error('the display did not come back within 30 s');
       return sleep(500).then(wait);
     }
     return wait();
@@ -399,15 +420,26 @@ function fixVideoWindows(payload, opts) {
     // TAKES 1920x1080 screen units (verified: sent 1920x1080+960+540, status showed 3840x2160+1920+1080).
     var reportW = d.width > BASE.w ? BASE.w * 2 : BASE.w;
     var reportH = reportW * BASE.h / BASE.w;
+    var exp = shrunkRect(reportW);            // where the window should be, in report units
+    if (!exp) return;
     var isFull = d.x <= 0 && d.y <= 0 && d.width >= reportW - 4 && d.height >= reportH - 4;
-    if (!isFull && !opts.force) return;
+    // Shrunk size but stuck at the wrong position (seen on HDMI, webOS 5 / CX). Thanks @Mesyme (#1).
+    var isMisplaced = Math.abs(d.width - exp.width) <= 4 && Math.abs(d.height - exp.height) <= 4 &&
+      (Math.abs(d.x - exp.x) > 2 || Math.abs(d.y - exp.y) > 2);
+    if (!isFull && !isMisplaced && !opts.force) return;
     var rect = shrunkRect(opts.unitW || BASE.w);
     if (!rect) return;
-    var last = videoFixed[v.context];
-    if (last && Date.now() - last.t < VIDEO_GUARD_MS) return;   // loop guard
-    videoFixed[v.context] = { t: Date.now(), rect: rect };
+    var last = videoFixed[v.context] || { t: 0, n: 0, since: Date.now() };
+    if (Date.now() - last.t < VIDEO_GUARD_MS) return;   // loop guard
+    // If the TV keeps undoing it, stop after 6 tries a minute rather than fight forever.
+    if (Date.now() - last.since > 60000) { last.n = 0; last.since = Date.now(); }
+    if (last.n >= 6 && !opts.force) {
+      if (last.n === 6) { log('video window ' + (v.appId || '?') + ' keeps resetting; giving up for a minute'); last.n++; }
+      return;
+    }
+    videoFixed[v.context] = { t: Date.now(), n: last.n + 1, since: last.since, rect: rect };
     var params = { context: v.context, displayOutput: rect, fullScreen: false };
-    log('video window ' + (v.appId || '?') + ' ' + d.width + 'x' + d.height + '+' + d.x + '+' + d.y +
+    log('video window ' + (v.appId || '?') + (isMisplaced ? ' (misplaced) ' : ' ') + d.width + 'x' + d.height + '+' + d.x + '+' + d.y +
       ' -> ' + rect.width + 'x' + rect.height + '+' + rect.x + '+' + rect.y);
     luna('luna://com.webos.service.videooutput/display/setDisplayWindow', params)
       .catch(function (e) { log('setDisplayWindow failed: ' + e.message + ' ' + JSON.stringify(e.payload || {}) + ' params ' + JSON.stringify(params)); });
@@ -706,7 +738,8 @@ service.register('diagnostics', function (message) {
     .then(function () {
       out.running = runningGeometry();
       out.compositorPid = compositorPid();
-      return sh('tail -n 40 ' + LOG_FILE + ' 2>/dev/null; echo; systemctl is-active ' + LSM_UNIT, 8000);
+      return sh('grep -o \'"webos_release"[^,]*\\|"product_id"[^,]*\' /var/run/nyx/os_info.json /var/run/nyx/device_info.json 2>/dev/null; ' +
+        'command -v systemctl >/dev/null && echo init=systemd || echo init=upstart; echo; tail -n 40 ' + LOG_FILE + ' 2>/dev/null', 8000);
     })
     .then(function (r) {
       out.system = r.stdout;

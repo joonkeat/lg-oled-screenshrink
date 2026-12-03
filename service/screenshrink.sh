@@ -20,6 +20,18 @@
 
 KEY=com.webos.surfacemanager.compositorGeometry
 UNIT=surface-manager-daemon.service
+
+restart_display() {
+  # systemd on webOS 5+, upstart on webOS 3/4
+  if command -v systemctl >/dev/null 2>&1 && { [ -f /lib/systemd/system/$UNIT ] || [ -f /etc/systemd/system/$UNIT ]; }; then
+    systemctl restart "$UNIT"
+  elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then
+    initctl restart surface-manager 2>/dev/null || { initctl stop surface-manager; initctl start surface-manager; }
+  else
+    pkill -f "^/usr/bin/surface-manager"
+  fi
+}
+
 FULL=1920x1080+0+0r0s1
 CFG_DIR=/home/root/.config/screenshrink
 SVC=org.homebrew.screenshrink.service
@@ -52,7 +64,7 @@ apply() {
   luna-send -n 1 luna://com.webos.service.config/setConfigs "{\"configs\":{\"$KEY\":\"$G\"}}" >/dev/null
   if [ "`running`" = "$G" ]; then echo "compositor already uses $G"; return; fi
   echo "restarting compositor (screen goes black for a few seconds) ..."
-  systemctl restart "$UNIT"
+  restart_display
   sleep 8
   echo "compositor now uses: `running`"
   luna-send -n 1 luna://com.webos.applicationManager/launch '{"id":"com.webos.app.home"}' >/dev/null 2>&1
@@ -165,7 +177,7 @@ case "$1" in
     grep -o '"webos_release"[^,]*\|"product_id"[^,]*' /var/run/nyx/os_info.json /var/run/nyx/device_info.json 2>/dev/null
     echo "stored key:      `cfg_get`"
     echo "compositor uses: `running`"
-    systemctl status "$UNIT" --no-pager 2>&1 | head -n 6
+    if command -v systemctl >/dev/null 2>&1; then systemctl status "$UNIT" --no-pager 2>&1 | head -n 6; else initctl status surface-manager 2>&1; fi
     tail -n 30 /tmp/screenshrink.log 2>/dev/null
     ;;
   *) sed -n '2,20p' "$0" ;;

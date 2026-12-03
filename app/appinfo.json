@@ -1,6 +1,6 @@
 {
   "id": "org.homebrew.screenshrink",
-  "version": "2.4.1",
+  "version": "2.5.0",
   "vendor": "homebrew",
   "type": "web",
   "main": "index.html",
