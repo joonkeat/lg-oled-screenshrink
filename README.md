@@ -52,12 +52,13 @@ The edge ruler (lines every 10 px) and solid-colour test patterns help you measu
 | TV | webOS | Status |
 |---|---|---|
 | LG OLED55A1PTA (A1, 2021) | 6.5.3 (webOS 6) | Works: home, menus, live TV, Netflix, YouTube (my TV) |
-| LG OLED55CX6LA (CX, 2020) | webOS 5, firmware 04.63.25 | Works, reported by a user; HDMI fixed in 2.5.0 ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)) |
+| LG OLED55C1PSA (C1, 2021) | webOS 6 | Works, confirmed by [u/marodr](https://www.reddit.com/user/marodr/) ([Reddit](https://www.reddit.com/r/LGOLED/s/gppZ2bMNtm)) |
+| LG OLED55CX6LA (CX, 2020) | webOS 5, firmware 04.63.25 | Works, confirmed by [@Mesyme](https://github.com/Mesyme); HDMI fixed in 2.5.0 ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)) |
 | LG OLED55B9 (B9, 2019) | webOS 4.x | Fix for *Apply* in 2.5.0, waiting for confirmation ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)) |
 
 All TVs need root via the webOS Homebrew Channel, ideally with SSH enabled.
 
-Other LG OLEDs from 2019 onwards will probably work, but I can't promise that. If you try it on another model, please open an issue and say how it went.
+Other LG OLEDs from 2019 onwards may well work, but I can't promise that. If you try it on another model, please open an issue and say how it went.
 
 ## What you need
 
@@ -164,6 +165,9 @@ ScreenShrink only hides the damage; it doesn't stop it spreading.
 
 ## Thanks
 
+- [u/marodr](https://www.reddit.com/user/marodr/), for being the first to confirm ScreenShrink works on another model, an LG C1 55" (OLED55C1PSA)
+- [@Mesyme](https://github.com/Mesyme), for testing on an LG CX and tracking down the HDMI position fix ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1))
+- Everyone on r/LGOLED who tested, reported back and shared their results
 - [webosbrew](https://www.webosbrew.org) and the openlgtv community, for the Homebrew Channel and for making rooted webOS TVs possible at all
 - [rootmy.tv](https://rootmy.tv)
 
