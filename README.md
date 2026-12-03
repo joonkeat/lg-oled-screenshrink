@@ -66,12 +66,12 @@ Other LG OLEDs from 2019 onwards will probably work, but I can't promise that. I
 
 ## Installing
 
-1. Download `org.homebrew.screenshrink_2.5.0_all.ipk` from the `dist` folder.
+1. Download `org.homebrew.screenshrink_2.5.1_all.ipk` from the `dist` folder.
 2. Copy it to the TV and install it:
    ```sh
-   scp org.homebrew.screenshrink_2.5.0_all.ipk root@<tv-ip>:/tmp/
+   scp org.homebrew.screenshrink_2.5.1_all.ipk root@<tv-ip>:/tmp/
    ssh root@<tv-ip> 'luna-send -i -f luna://com.webos.appInstallService/dev/install \
-     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.5.0_all.ipk\",\"subscribe\":true}"'
+     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.5.1_all.ipk\",\"subscribe\":true}"'
    ```
    You can also install it with webOS Dev Manager or any other tool you normally use for homebrew `.ipk` files.
 3. Open **ScreenShrink** from the app list once. On first launch it asks the Homebrew Channel to give its background service root access. Do this again after every reinstall.
@@ -105,6 +105,19 @@ sh screenshrink.sh reset    # full screen now (stays on for next boot)
 The size is only applied when the TV's display system starts, so unplugging the TV and plugging it back in always gives you a working picture.
 
 To uninstall, remove the app from the TV, then delete `/var/lib/webosbrew/init.d/screenshrink`.
+
+## Reporting a problem
+
+Please [open an issue](https://github.com/joonkeat/lg-oled-screenshrink/issues/new/choose) and attach a **TV report**. webOS differs a lot between models and years, and the report shows exactly how yours works.
+
+- In the app: open **Diagnostics**. The report is saved on the TV as `/tmp/screenshrink-info.txt`.
+- Or over SSH:
+  ```sh
+  sh /media/developer/apps/usr/palm/services/org.homebrew.screenshrink.service/collect-info.sh
+  scp root@<tv-ip>:/tmp/screenshrink-info.txt .
+  ```
+
+The report only reads information, and it removes your serial number, MAC and IP addresses and device IDs before saving, so it's safe to post publicly.
 
 ## How it works
 

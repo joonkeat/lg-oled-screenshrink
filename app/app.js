@@ -451,8 +451,9 @@
         'Stored in config:  ' + d.configd + (d.configdError ? '  (' + d.configdError + ')' : '') + '\n' +
         'Compositor uses:   ' + d.running + '   (pid ' + d.compositorPid + ')\n' +
         'Last check: ' + s.lastCheck + '\nLast error: ' + s.lastError + '\n\n' +
-        '--- log (/tmp/screenshrink.log) ---\n' + (d.system || '') +
-        '\n\nDeep probe over SSH: sh /media/developer/apps/usr/palm/services/org.homebrew.screenshrink.service/screenshrink.sh probe' +
+        '--- TV report ---\n' + (d.system || '') +
+        '\n\nThis report is saved on the TV as /tmp/screenshrink-info.txt (personal details removed).' +
+        '\nAttach it to your GitHub issue: scp root@<tv-ip>:/tmp/screenshrink-info.txt .' +
         '\n\n(▲▼ scroll · BACK to close)';
     }, function (e) {
       pre.textContent = 'Diagnostics failed: ' + e.message + '\n\n(BACK to close)';

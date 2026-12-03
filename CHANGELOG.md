@@ -2,6 +2,12 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.5.1 — 2026-12-03
+
+- **New TV report for bug reports.** *Diagnostics* in the app (or `collect-info.sh` over SSH) now gathers everything that differs between webOS versions: firmware, init system, how the display process is started, available services, ScreenShrink's settings and log. It saves it to `/tmp/screenshrink-info.txt` with personal details (serial number, MAC/IP addresses, device IDs) removed, so it's safe to attach to a GitHub issue.
+- **Older webOS:** ScreenShrink now finds the display process by its name rather than one fixed path. If it still can't be identified, Apply carries on after a short wait instead of failing ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)).
+- New GitHub issue template that asks for the TV report.
+
 ## 2.5.0 — 2026-12-03
 
 - **HDMI picture on webOS 5 (e.g. LG CX) now lands in the right place** ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)). On some TVs, an HDMI input gets the shrunk size but stays stuck in the top-left corner. ScreenShrink now spots a correctly sized but misplaced video window and moves it into position. Thanks to @Mesyme for the detailed report and the fix.

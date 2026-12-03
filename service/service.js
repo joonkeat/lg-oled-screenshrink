@@ -191,7 +191,11 @@ function compositorPid() {
       if (!/^\d+$/.test(ids[i])) continue;
       var cmd;
       try { cmd = fs.readFileSync('/proc/' + ids[i] + '/cmdline', 'utf8'); } catch (e) { continue; }
-      if (cmd.indexOf('/usr/bin/surface-manager\0') === 0) return ids[i];
+      // Path and name vary between webOS versions: match on the program's file name,
+      // e.g. /usr/bin/surface-manager or /usr/sbin/surface-manager (not the .sh wrapper).
+      var argv0 = cmd.split('\0')[0];
+      var base = argv0.slice(argv0.lastIndexOf('/') + 1);
+      if (base === 'surface-manager' || base === 'LunaSysMgr') return ids[i];
     }
   } catch (e) { /* ignore */ }
   return null;
@@ -222,7 +226,7 @@ var RESTART_SCRIPT = [
   'elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then',
   '  echo "init: upstart"; initctl restart surface-manager 2>/dev/null || { initctl stop surface-manager; initctl start surface-manager; }',
   'else',
-  '  echo "init: unknown, killing compositor for respawn"; pkill -f "^/usr/bin/surface-manager" || exit 3',
+  '  echo "init: unknown, killing compositor for respawn"; pkill -x surface-manager || exit 3',
   'fi'
 ].join('\n');
 
@@ -239,6 +243,12 @@ function restartCompositor() {
       // plus a short settle time is enough there.
       if (pid && pid !== before && (fs.existsSync('/tmp/lsm-ready') || tries >= 8)) {
         return sleep(3000).then(function () { return pid; });
+      }
+      // If the display process can't be identified on this webOS, don't fail:
+      // give it a fixed 10 s to come back and carry on.
+      if (!before && tries >= 20) {
+        log('display process not identifiable on this TV; continuing after fixed wait');
+        return sleep(3000).then(function () { return null; });
       }
       if (++tries > 60) throw new Error('the display did not come back within 30 s');
       return sleep(500).then(wait);
@@ -738,8 +748,7 @@ service.register('diagnostics', function (message) {
     .then(function () {
       out.running = runningGeometry();
       out.compositorPid = compositorPid();
-      return sh('grep -o \'"webos_release"[^,]*\\|"product_id"[^,]*\' /var/run/nyx/os_info.json /var/run/nyx/device_info.json 2>/dev/null; ' +
-        'command -v systemctl >/dev/null && echo init=systemd || echo init=upstart; echo; tail -n 40 ' + LOG_FILE + ' 2>/dev/null', 8000);
+      return sh('sh ' + path.join(__dirname, 'collect-info.sh') + ' 2>&1 | head -n 400', 60000);
     })
     .then(function (r) {
       out.system = r.stdout;

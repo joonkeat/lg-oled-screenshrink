@@ -119,6 +119,7 @@ def main():
     shutil.copyfile(os.path.join(SVC_DIR, "geometry.js"), os.path.join(APP_DIR, "geometry.js"))
     # bundle the SSH/probe tool so the root service can run the deep probe
     shutil.copyfile(os.path.join(ROOT, "tools", "screenshrink.sh"), os.path.join(SVC_DIR, "screenshrink.sh"))
+    shutil.copyfile(os.path.join(ROOT, "tools", "collect-info.sh"), os.path.join(SVC_DIR, "collect-info.sh"))
     os.chmod(os.path.join(SVC_DIR, "screenshrink.sh"), 0o755)
 
     packageinfo = {"id": app_id, "version": version, "app": app_id, "services": [svc_id]}

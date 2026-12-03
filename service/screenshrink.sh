@@ -28,7 +28,7 @@ restart_display() {
   elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then
     initctl restart surface-manager 2>/dev/null || { initctl stop surface-manager; initctl start surface-manager; }
   else
-    pkill -f "^/usr/bin/surface-manager"
+    pkill -x surface-manager
   fi
 }
 
