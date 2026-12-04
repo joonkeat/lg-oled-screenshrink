@@ -45,7 +45,8 @@ running() {
   for d in /proc/[0-9]*; do
     case "`tr '\0' ' ' < $d/cmdline 2>/dev/null`" in
       /usr/bin/surface-manager*)
-        tr '\0' '\n' < $d/environ 2>/dev/null | sed -n 's/^WEBOS_COMPOSITOR_GEOMETRY=//p'
+        G=`tr '\0' '\n' < $d/environ 2>/dev/null | sed -n 's/^\(WEBOS_COMPOSITOR_GEOMETRY\|SCREENSHRINK_GEOMETRY\)=//p'`
+        case "$d `tr '\0' ' ' < $d/cmdline`" in *surface-manager-starfish*) echo "${G:-$FULL}" ;; *) echo "$G" ;; esac
         return
         ;;
     esac
@@ -63,6 +64,11 @@ apply() {
   echo "setting $KEY = $G"
   luna-send -n 1 luna://com.webos.service.config/setConfigs "{\"configs\":{\"$KEY\":\"$G\"}}" >/dev/null
   if [ "`running`" = "$G" ]; then echo "compositor already uses $G"; return; fi
+  if [ -f /usr/bin/surface-manager-starfish ] && [ -f /etc/init/surface-manager.conf ]; then
+    # webOS 4 ignores the key; the service shrinks via WEBOS_COMPOSITOR_MAIN (initctl set-env)
+    if [ "$G" != "$FULL" ]; then echo "webOS 4: use the ScreenShrink app to shrink; this tool can only reset"; exit 1; fi
+    initctl unset-env -g WEBOS_COMPOSITOR_MAIN 2>/dev/null; initctl unset-env -g SCREENSHRINK_GEOMETRY 2>/dev/null
+  fi
   echo "restarting compositor (screen goes black for a few seconds) ..."
   restart_display
   sleep 8
