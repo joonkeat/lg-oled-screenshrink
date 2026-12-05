@@ -2,6 +2,13 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.6.0 — 2026-12-05
+
+- **Experimental support for webOS 4 (2019 models such as C9 and B9)** ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). On webOS 4 the display system never reads the saved size, which is why changing the border did nothing on a C9. ScreenShrink now hands the size straight to the display system when it restarts it. Nothing on the system partition is changed, and it's undone by a power cycle. Thanks to @bastiHST90 for the detailed TV report from a C9.
+- ScreenShrink now recognises the webOS 4 display program (`surface-manager-starfish`), so it no longer reports "display process not identifiable".
+- New `upstart-test.sh` for webOS 3/4 owners: tries three ways of setting the size and shows the edge ruler after each, then restores the normal picture. It's included in the app, so it runs over SSH without copying anything.
+- The TV report now checks which size settings the display program actually understands, and no longer times out reading the saved size on older TVs.
+
 ## 2.5.1 — 2026-12-03
 
 - **New TV report for bug reports.** *Diagnostics* in the app (or `collect-info.sh` over SSH) now gathers everything that differs between webOS versions: firmware, init system, how the display process is started, available services, ScreenShrink's settings and log. It saves it to `/tmp/screenshrink-info.txt` with personal details (serial number, MAC/IP addresses, device IDs) removed, so it's safe to attach to a GitHub issue.

@@ -120,6 +120,7 @@ def main():
     # bundle the SSH/probe tool so the root service can run the deep probe
     shutil.copyfile(os.path.join(ROOT, "tools", "screenshrink.sh"), os.path.join(SVC_DIR, "screenshrink.sh"))
     shutil.copyfile(os.path.join(ROOT, "tools", "collect-info.sh"), os.path.join(SVC_DIR, "collect-info.sh"))
+    shutil.copyfile(os.path.join(ROOT, "tools", "upstart-test.sh"), os.path.join(SVC_DIR, "upstart-test.sh"))
     os.chmod(os.path.join(SVC_DIR, "screenshrink.sh"), 0o755)
 
     packageinfo = {"id": app_id, "version": version, "app": app_id, "services": [svc_id]}

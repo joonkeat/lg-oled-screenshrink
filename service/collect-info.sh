@@ -15,7 +15,7 @@ SVCDIR=/media/developer/apps/usr/palm/services/org.homebrew.screenshrink.service
 
 has() { command -v "$1" >/dev/null 2>&1; }
 sec() { echo; echo "=== $* ==="; }
-luna() { if has timeout; then timeout 5 luna-send -n 1 -f "$@" 2>&1; else luna-send -n 1 -w 5000 -f "$@" 2>&1; fi; }
+luna() { if has timeout; then timeout 15 luna-send -n 1 -w 12000 -f "$@" 2>&1; else luna-send -n 1 -w 12000 -f "$@" 2>&1; fi; }
 
 {
 echo "ScreenShrink info report  `date -u '+%Y-%m-%d %H:%M UTC'`"
@@ -65,12 +65,22 @@ for d in /proc/[0-9]*; do
   esac
 done
 [ -z "$FOUND" ] && echo "NO COMPOSITOR PROCESS FOUND"
+
+sec "Does the compositor understand a size setting?"
+for p in $FOUND; do
+  for f in `readlink /proc/$p/exe 2>/dev/null` `awk '{print $6}' /proc/$p/maps 2>/dev/null | grep -iE 'compositor|starfish|surface|lsm' | grep '\.so' | sort -u`; do
+    [ -f "$f" ] || continue
+    HITS=`grep -a -o -E 'WEBOS_COMPOSITOR_GEOMETRY|WEBOS_COMPOSITOR_DISPLAY_CONFIG|compositorGeometry|STARFISH_WINDOW_(WIDTH|HEIGHT)|setGeometryConfig|outputGeometry' "$f" 2>/dev/null | sort -u | tr '\n' ' '`
+    [ -n "$HITS" ] && echo "$f: $HITS"
+  done
+done
+echo "(names listed above are settings the compositor program contains)"
 for m in lsm-ready surface-manager-ready lsm-respawned; do [ -e /tmp/$m ] && echo "/tmp/$m exists"; done
 
 sec "Geometry config key"
 luna luna://com.webos.service.config/getConfigs "{\"configNames\":[\"$KEY\"]}"
 
-sec "Luna services ScreenShrink uses"
+sec "Luna services ScreenShrink uses (listing can be incomplete on older webOS)"
 for s in com.webos.service.config com.webos.service.videooutput com.webos.notification com.webos.applicationManager com.webos.service.tvpower; do
   if ls /usr/share/luna-service2/services.d 2>/dev/null | grep -q "^$s"; then echo "$s: present"; else echo "$s: not listed"; fi
 done

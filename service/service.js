@@ -195,7 +195,8 @@ function compositorPid() {
       // e.g. /usr/bin/surface-manager or /usr/sbin/surface-manager (not the .sh wrapper).
       var argv0 = cmd.split('\0')[0];
       var base = argv0.slice(argv0.lastIndexOf('/') + 1);
-      if (base === 'surface-manager' || base === 'LunaSysMgr') return ids[i];
+      // webOS 6: surface-manager; webOS 4.x: surface-manager-starfish
+      if ((base.indexOf('surface-manager') === 0 && !/\.sh$/.test(base)) || base === 'LunaSysMgr') return ids[i];
     }
   } catch (e) { /* ignore */ }
   return null;
@@ -220,20 +221,26 @@ function runningGeometry() {
  *   webOS 3/4 : upstart   (/etc/init/surface-manager.conf)
  * Falls back to killing the process and letting its supervisor respawn it.
  */
-var RESTART_SCRIPT = [
-  'if command -v systemctl >/dev/null 2>&1 && { [ -f /lib/systemd/system/' + LSM_UNIT + ' ] || [ -f /etc/systemd/system/' + LSM_UNIT + ' ]; }; then',
-  '  echo "init: systemd"; systemctl restart ' + LSM_UNIT,
-  'elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then',
-  '  echo "init: upstart"; initctl restart surface-manager 2>/dev/null || { initctl stop surface-manager; initctl start surface-manager; }',
-  'else',
-  '  echo "init: unknown, killing compositor for respawn"; pkill -x surface-manager || exit 3',
-  'fi'
-].join('\n');
+function restartScript(geometry) {
+  // geometry is validated by geom.parse/sane before it gets here (digits, x, +, -, r, s, .)
+  var g = /^[0-9x+\-rs.]+$/.test(geometry || '') ? geometry : FULL;
+  return [
+    'if command -v systemctl >/dev/null 2>&1 && { [ -f /lib/systemd/system/' + LSM_UNIT + ' ] || [ -f /etc/systemd/system/' + LSM_UNIT + ' ]; }; then',
+    '  echo "init: systemd"; systemctl restart ' + LSM_UNIT,
+    'elif [ -f /etc/init/surface-manager.conf ] && command -v initctl >/dev/null 2>&1; then',
+    // webOS 4.x has no startup script reading the config key, so hand the size to the
+    // compositor directly as job environment (lasts until the next reboot).
+    '  echo "init: upstart"; initctl stop surface-manager >/dev/null 2>&1; initctl start surface-manager WEBOS_COMPOSITOR_GEOMETRY=' + g,
+    'else',
+    '  echo "init: unknown, killing compositor for respawn"; pkill -f "^/usr/bin/surface-manager" || exit 3',
+    'fi'
+  ].join('\n');
+}
 
-function restartCompositor() {
+function restartCompositor(geometry) {
   var before = compositorPid();
   log('restarting compositor (pid ' + before + ')');
-  return sh(RESTART_SCRIPT, 30000).then(function (r) {
+  return sh(restartScript(geometry), 30000).then(function (r) {
     log('restart: ' + (r.stdout + r.stderr).trim().replace(/\s+/g, ' '));
     if (r.code !== 0) throw new Error('could not restart the display (' + (r.stderr || r.stdout).trim() + ')');
     var tries = 0;
@@ -279,7 +286,7 @@ function applyGeometry(str, opts) {
       log('compositor already at ' + str + ' (no restart)');
       return false;
     }
-    return restartCompositor().then(function () { return true; });
+    return restartCompositor(str).then(function () { return true; });
   }).then(function (restarted) {
     state.busy = false;
     state.lastError = null;
