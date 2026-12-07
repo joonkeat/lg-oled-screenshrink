@@ -33,10 +33,13 @@ def draw_icon(size):
     d.rounded_rectangle([S * .2, S * .29, S * .8, S * .71], radius=S * .03, fill=(60, 141, 188, 255))
     # inward arrows top/bottom
     c = (79, 179, 255, 255)
-    for y0, y1 in ((S * .1, S * .25), (S * .9, S * .75)):
-        d.line([S * .5, y0, S * .5, y1], fill=c, width=max(8, S // 30))
+    head_len, head_half = S * .085, S * .065
+    for y0, y1 in ((S * .08, S * .26), (S * .92, S * .74)):
         sign = 1 if y1 > y0 else -1
-        d.polygon([(S * .43, y1 - sign * S * .06), (S * .57, y1 - sign * S * .06), (S * .5, y1)], fill=c)
+        base = y1 - sign * head_len
+        # shaft stops where the head starts, so the tip stays sharp
+        d.line([S * .5, y0, S * .5, base + sign * 2], fill=c, width=max(8, S // 30))
+        d.polygon([(S * .5 - head_half, base), (S * .5 + head_half, base), (S * .5, y1)], fill=c)
     return img.resize((size, size), Image.LANCZOS)
 
 
