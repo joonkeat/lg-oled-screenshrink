@@ -17,7 +17,7 @@ What you did, what you expected, and what you saw instead. Photos of the screen 
 Either open ScreenShrink → **Diagnostics**, or run this over SSH:
 
 ```
-sh /media/developer/apps/usr/palm/services/org.homebrew.screenshrink.service/collect-info.sh
+sh /media/developer/apps/usr/palm/services/com.joonkeat.screenshrink.service/collect-info.sh
 ```
 
 Then copy the file to your computer and drag it into this issue:

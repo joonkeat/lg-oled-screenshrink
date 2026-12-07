@@ -11,7 +11,7 @@
 OUT=/tmp/screenshrink-info.txt
 RAW=/tmp/screenshrink-info.raw
 KEY=com.webos.surfacemanager.compositorGeometry
-SVCDIR=/media/developer/apps/usr/palm/services/org.homebrew.screenshrink.service
+SVCDIR=/media/developer/apps/usr/palm/services/com.joonkeat.screenshrink.service
 
 has() { command -v "$1" >/dev/null 2>&1; }
 sec() { echo; echo "=== $* ==="; }

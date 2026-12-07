@@ -3,8 +3,8 @@
   'use strict';
 
   var G = window.ScreenShrinkGeometry;
-  var SERVICE = 'luna://org.homebrew.screenshrink.service';
-  var SERVICE_ID = 'org.homebrew.screenshrink.service';
+  var SERVICE = 'luna://com.joonkeat.screenshrink.service';
+  var SERVICE_ID = 'com.joonkeat.screenshrink.service';
   var HBC = 'luna://org.webosbrew.hbchannel.service';
   var CONFIRM_SECONDS = 15;
 
@@ -218,6 +218,8 @@
 
   function adoptStatus(s) {
     status = s;
+    var lb = document.querySelector('[data-action=legacy]');
+    if (lb) lb.classList.toggle('dim', !s.legacyInstalled);
     refreshBadge();
   }
 
@@ -478,6 +480,10 @@
     else if (action === 'revert') doRevert();
     else if (action === 'diag') doDiag();
     else if (action === 'pattern') showPattern(true);
+    else if (action === 'legacy') {
+      svc('removeLegacy').then(function (s) { adoptStatus(s); render(); toast('Old version removed'); },
+        function (e) { toast('Could not remove the old version: ' + e.message, 7000); });
+    }
     else if (action === 'exit') hideApp();
   }
 

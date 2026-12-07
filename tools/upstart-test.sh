@@ -7,7 +7,7 @@
 # The normal picture is always restored at the end (and on Ctrl-C).
 # If anything ever looks wrong: power the TV off and on — nothing here survives a restart.
 
-APP=org.homebrew.screenshrink
+APP=com.joonkeat.screenshrink
 VIEW=${VIEW:-20}
 LOG=/tmp/upstart-test.log
 DIRTY=0

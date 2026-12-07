@@ -34,7 +34,7 @@ restart_display() {
 
 FULL=1920x1080+0+0r0s1
 CFG_DIR=/home/root/.config/screenshrink
-SVC=org.homebrew.screenshrink.service
+SVC=com.joonkeat.screenshrink.service
 
 cfg_get() {
   luna-send -n 1 -f luna://com.webos.service.config/getConfigs "{\"configNames\":[\"$KEY\"]}" 2>/dev/null \

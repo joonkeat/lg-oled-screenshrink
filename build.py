@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build org.homebrew.screenshrink_<ver>_all.ipk without the LG SDK.
+"""Build com.joonkeat.screenshrink_<ver>_all.ipk without the LG SDK.
 
 ipk = ar archive: debian-binary, control.tar.gz, data.tar.gz
 data paths:
@@ -20,25 +20,32 @@ SVC_DIR = os.path.join(ROOT, "service")
 DIST = os.path.join(ROOT, "dist")
 
 
-def make_icons():
+def draw_icon(size):
+    """Draw the icon at 4x and scale down, for smooth edges at any size."""
     from PIL import Image, ImageDraw
+    S = size * 4
+    img = Image.new("RGBA", (S, S), (11, 12, 14, 255))
+    d = ImageDraw.Draw(img)
+    # outer panel
+    d.rounded_rectangle([S * .08, S * .18, S * .92, S * .82], radius=S * .05,
+                        outline=(90, 98, 110, 255), width=max(8, S // 40))
+    # shrunk picture
+    d.rounded_rectangle([S * .2, S * .29, S * .8, S * .71], radius=S * .03, fill=(60, 141, 188, 255))
+    # inward arrows top/bottom
+    c = (79, 179, 255, 255)
+    for y0, y1 in ((S * .1, S * .25), (S * .9, S * .75)):
+        d.line([S * .5, y0, S * .5, y1], fill=c, width=max(8, S // 30))
+        sign = 1 if y1 > y0 else -1
+        d.polygon([(S * .43, y1 - sign * S * .06), (S * .57, y1 - sign * S * .06), (S * .5, y1)], fill=c)
+    return img.resize((size, size), Image.LANCZOS)
 
+
+def make_icons():
     for name, size in (("icon.png", 80), ("largeIcon.png", 130)):
-        img = Image.new("RGBA", (size, size), (11, 12, 14, 255))
-        d = ImageDraw.Draw(img)
-        s = size
-        # outer panel
-        d.rounded_rectangle([s * .08, s * .18, s * .92, s * .82], radius=s * .05,
-                            outline=(90, 98, 110, 255), width=max(2, s // 40))
-        # shrunk picture
-        d.rounded_rectangle([s * .2, s * .29, s * .8, s * .71], radius=s * .03, fill=(60, 141, 188, 255))
-        # inward arrows top/bottom
-        c = (79, 179, 255, 255)
-        for y0, y1 in ((s * .1, s * .25), (s * .9, s * .75)):
-            d.line([s * .5, y0, s * .5, y1], fill=c, width=max(2, s // 30))
-            sign = 1 if y1 > y0 else -1
-            d.polygon([(s * .43, y1 - sign * s * .06), (s * .57, y1 - sign * s * .06), (s * .5, y1)], fill=c)
-        img.save(os.path.join(APP_DIR, name))
+        draw_icon(size).save(os.path.join(APP_DIR, name))
+    # large icon for the Homebrew Channel catalogue
+    os.makedirs(os.path.join(ROOT, "assets"), exist_ok=True)
+    draw_icon(512).save(os.path.join(ROOT, "assets", "icon-512.png"))
 
 
 def add_tree(tar, src, arc_prefix, exclude=()):
@@ -156,6 +163,26 @@ def main():
     with open(out, "wb") as f:
         f.write(ipk)
     print(out, len(ipk), "bytes")
+
+    # Homebrew Channel manifest (attach to the GitHub release next to the .ipk)
+    import hashlib
+    manifest = {
+        "id": app_id,
+        "version": version,
+        "type": "web",
+        "title": appinfo["title"],
+        "appDescription": "Hide damaged OLED panel edges by shrinking the picture",
+        "iconUri": "https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/assets/icon-512.png",
+        "sourceUrl": "https://github.com/joonkeat/lg-oled-screenshrink",
+        "rootRequired": True,
+        "ipkUrl": os.path.basename(out),
+        "ipkHash": {"sha256": hashlib.sha256(ipk).hexdigest()},
+    }
+    mpath = os.path.join(DIST, "%s.manifest.json" % app_id)
+    with open(mpath, "w") as f:
+        json.dump(manifest, f, indent=2)
+        f.write("\n")
+    print(mpath)
 
 
 if __name__ == "__main__":

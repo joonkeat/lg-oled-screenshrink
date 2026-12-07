@@ -32,7 +32,7 @@ restart_display() {
 
 KEY=com.webos.surfacemanager.compositorGeometry
 FULL=1920x1080+0+0r0s1
-APP=org.homebrew.screenshrink
+APP=com.joonkeat.screenshrink
 FLAG=/home/root/.config/screenshrink/disable
 LOG=/tmp/lsm-test.log
 VIEW=${VIEW:-25}

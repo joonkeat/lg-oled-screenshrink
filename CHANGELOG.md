@@ -2,6 +2,14 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.8.0 — 2026-12-07
+
+- **New app ID: `com.joonkeat.screenshrink`** (was `org.homebrew.screenshrink`), ready for the Homebrew Channel catalogue.
+  - **Upgrading:** install 2.8.0 and open it once. It takes over the boot hook automatically. Your settings are kept, because both versions share the same settings folder.
+  - A **Remove old ScreenShrink** button appears while the old app is still installed. It stops the old service and uninstalls the old app.
+- Sharper app icons, plus a 512×512 icon for the catalogue.
+- Each build now also writes the Homebrew Channel manifest (`com.joonkeat.screenshrink.manifest.json`), with the `.ipk` hash filled in automatically.
+
 ## 2.7.1 — 2026-12-07
 
 - **Fixed upgrading from 2.6.0 on webOS 4.** After 2.6.0, the display program can still be running with 2.6.0's size setting, which webOS 4 ignores. 2.7.0 mistook that for "already shrunk" and skipped the restart, so pressing Apply with the same border did nothing until a reboot. On webOS 4, ScreenShrink now only counts the picture as shrunk when its own wrapper is in use. Found from a B9 TV report by @LePovType64.

@@ -68,15 +68,17 @@ Other LG OLEDs from 2019 onwards may well work, but I can't promise that. If you
 
 ## Installing
 
-1. Download `org.homebrew.screenshrink_2.7.1_all.ipk` from the `dist` folder.
+1. Download `com.joonkeat.screenshrink_2.8.0_all.ipk` from the `dist` folder.
 2. Copy it to the TV and install it:
    ```sh
-   scp org.homebrew.screenshrink_2.7.1_all.ipk root@<tv-ip>:/tmp/
+   scp com.joonkeat.screenshrink_2.8.0_all.ipk root@<tv-ip>:/tmp/
    ssh root@<tv-ip> 'luna-send -i -f luna://com.webos.appInstallService/dev/install \
-     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.7.1_all.ipk\",\"subscribe\":true}"'
+     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/com.joonkeat.screenshrink_2.8.0_all.ipk\",\"subscribe\":true}"'
    ```
    You can also install it with webOS Dev Manager or any other tool you normally use for homebrew `.ipk` files.
 3. Open **ScreenShrink** from the app list once. On first launch it asks the Homebrew Channel to give its background service root access. Do this again after every reinstall.
+
+> **Upgrading from 2.7.1 or older?** The app ID changed from `org.homebrew.screenshrink` to `com.joonkeat.screenshrink`, so the new version installs as a separate app. Open it once, and your settings and start-at-boot carry over. Then press **Remove old ScreenShrink** to uninstall the old one.
 
 ## Using it
 
@@ -115,7 +117,7 @@ Please [open an issue](https://github.com/joonkeat/lg-oled-screenshrink/issues/n
 - In the app: open **Diagnostics**. The report is saved on the TV as `/tmp/screenshrink-info.txt`.
 - Or over SSH:
   ```sh
-  sh /media/developer/apps/usr/palm/services/org.homebrew.screenshrink.service/collect-info.sh
+  sh /media/developer/apps/usr/palm/services/com.joonkeat.screenshrink.service/collect-info.sh
   scp root@<tv-ip>:/tmp/screenshrink-info.txt .
   ```
 

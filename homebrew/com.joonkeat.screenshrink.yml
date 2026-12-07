@@ -1,0 +1,29 @@
+title: ScreenShrink
+iconUri: https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/assets/icon-512.png
+manifestUrl: https://github.com/joonkeat/lg-oled-screenshrink/releases/latest/download/com.joonkeat.screenshrink.manifest.json
+category: system
+pool: main
+requirements:
+  webosRelease: '>=4.0'
+description: |
+  Shrinks the whole picture slightly and centres it inside a thin black border,
+  so damaged OLED panel edges (delamination, dead rows, edge burn-in) stay dark
+  and invisible. Works on the home screen, menus, live TV, HDMI and streaming apps.
+
+  - Choose which edges to protect and how many pixels
+  - Edge ruler and colour test patterns to measure the damage
+  - Keep/Revert prompt after every change, with automatic revert
+  - Applies itself at every boot; a power cycle always restores the normal picture
+  - Nothing on the system partition is modified
+
+  **Requires root.** Tested on LG A1, C1 (webOS 6), CX (webOS 5) and B9 (webOS 4).
+  Source, docs and bug reports: https://github.com/joonkeat/lg-oled-screenshrink
+screenshots:
+  - url: https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/docs/screenshots/1-main.png
+    caption: Settings screen
+  - url: https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/docs/screenshots/4-keep-or-revert.png
+    caption: Keep or revert after applying
+  - url: https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/docs/screenshots/3-edge-ruler.png
+    caption: Edge ruler for measuring the damage
+funding:
+  custom: [ "https://www.buymeacoffee.com/joonkeat" ]

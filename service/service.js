@@ -23,7 +23,7 @@ var childProcess = require('child_process');
 var geom = require('./geometry');
 var pkgInfo = require('./package.json');
 
-var SERVICE_ID = pkgInfo.name;                       // org.homebrew.screenshrink.service
+var SERVICE_ID = pkgInfo.name;                       // com.joonkeat.screenshrink.service
 var APP_ID = SERVICE_ID.replace(/\.service$/, '');
 var GEOM_KEY = 'com.webos.surfacemanager.compositorGeometry';
 var LSM_UNIT = 'surface-manager-daemon.service';
@@ -38,6 +38,14 @@ var CHECK_INTERVAL_MS = 60000;
 var CONFIRM_TIMEOUT_MS = 45000;
 
 var service = new Service(SERVICE_ID);
+
+/* Versions up to 2.7.1 used the app ID org.homebrew.screenshrink. */
+var LEGACY_ID = 'org.homebrew.screenshrink';
+var LEGACY_DIR = '/media/developer/apps/usr/palm/applications/' + LEGACY_ID;
+
+function legacyInstalled() {
+  try { return fs.existsSync(LEGACY_DIR); } catch (e) { return false; }
+}
 
 var DEFAULT_CONFIG = {
   version: 2,
@@ -650,6 +658,7 @@ function statusPayload(extra) {
     lastCheck: state.lastCheck,
     background: state.keepAlive,
     autostartInstalled: fs.existsSync(INITD_FILE),
+    legacyInstalled: legacyInstalled(),
     disabledByFlag: fs.existsSync(DISABLE_FLAG),
     info: info
   }, extra || {});
@@ -817,6 +826,32 @@ service.register('fixVideo', function (message) {
   }));
 });
 
+// Remove the pre-2.8 app (org.homebrew.screenshrink): stop its service, then uninstall it.
+service.register('removeLegacy', function (message) {
+  reply(message, requireRoot().then(function () {
+    if (!legacyInstalled()) return { removed: false };
+    // stop the old service: match its exact program name, never anything else
+    try {
+      fs.readdirSync('/proc').forEach(function (id) {
+        if (!/^\d+$/.test(id) || String(process.pid) === id) return;
+        var argv0;
+        try { argv0 = fs.readFileSync('/proc/' + id + '/cmdline', 'utf8').split('\0')[0]; } catch (e) { return; }
+        if (argv0 === LEGACY_ID + '.service') {
+          try { process.kill(parseInt(id, 10)); log('stopped old service pid ' + id); } catch (e) { /* ignore */ }
+        }
+      });
+    } catch (e) { /* ignore */ }
+    return Promise.resolve()
+      .then(function () { return luna('luna://com.webos.appInstallService/dev/remove', { id: LEGACY_ID, subscribe: false }); })
+      .then(function () {
+        log('removed old app ' + LEGACY_ID);
+        // our boot hook has the same file name, so make sure it's ours
+        if (state.config.autostart) setAutostart(true);
+        return { removed: true };
+      });
+  }));
+});
+
 service.register('diagnostics', function (message) {
   var out = {};
   readConfigd().then(function (v) { out.configd = v; }, function (e) { out.configdError = e.message; })
@@ -836,6 +871,15 @@ service.register('diagnostics', function (message) {
 state.config = loadConfig();
 log('service started v' + pkgInfo.version + ' uid=' + (process.getuid ? process.getuid() : '?') +
   ' running=' + runningGeometry());
+// Take over the boot hook from older versions (same file name, old service ID).
+if (isElevated() && state.config.autostart) {
+  try {
+    if (!fs.existsSync(INITD_FILE) || fs.readFileSync(INITD_FILE, 'utf8').indexOf(SERVICE_ID) < 0) {
+      setAutostart(true);
+      log('boot hook updated for ' + SERVICE_ID);
+    }
+  } catch (e) { /* ignore */ }
+}
 if (isElevated() && state.config.enabled && !fs.existsSync(DISABLE_FLAG)) {
   startBackground();
 }
