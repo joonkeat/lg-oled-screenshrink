@@ -68,12 +68,12 @@ Other LG OLEDs from 2019 onwards may well work, but I can't promise that. If you
 
 ## Installing
 
-1. Download `org.homebrew.screenshrink_2.7.0_all.ipk` from the `dist` folder.
+1. Download `org.homebrew.screenshrink_2.7.1_all.ipk` from the `dist` folder.
 2. Copy it to the TV and install it:
    ```sh
-   scp org.homebrew.screenshrink_2.7.0_all.ipk root@<tv-ip>:/tmp/
+   scp org.homebrew.screenshrink_2.7.1_all.ipk root@<tv-ip>:/tmp/
    ssh root@<tv-ip> 'luna-send -i -f luna://com.webos.appInstallService/dev/install \
-     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.7.0_all.ipk\",\"subscribe\":true}"'
+     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/org.homebrew.screenshrink_2.7.1_all.ipk\",\"subscribe\":true}"'
    ```
    You can also install it with webOS Dev Manager or any other tool you normally use for homebrew `.ipk` files.
 3. Open **ScreenShrink** from the app list once. On first launch it asks the Homebrew Channel to give its background service root access. Do this again after every reinstall.

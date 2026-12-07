@@ -45,8 +45,14 @@ running() {
   for d in /proc/[0-9]*; do
     case "`tr '\0' ' ' < $d/cmdline 2>/dev/null`" in
       /usr/bin/surface-manager*)
-        G=`tr '\0' '\n' < $d/environ 2>/dev/null | sed -n 's/^\(WEBOS_COMPOSITOR_GEOMETRY\|SCREENSHRINK_GEOMETRY\)=//p'`
-        case "$d `tr '\0' ' ' < $d/cmdline`" in *surface-manager-starfish*) echo "${G:-$FULL}" ;; *) echo "$G" ;; esac
+        case "`tr '\0' ' ' < $d/cmdline`" in
+          *surface-manager-starfish*)
+            # webOS 4: only the ScreenShrink wrapper shrinks; WEBOS_COMPOSITOR_GEOMETRY is ignored there
+            G=`tr '\0' '\n' < $d/environ 2>/dev/null | sed -n 's/^SCREENSHRINK_GEOMETRY=//p'`
+            tr '\0' '\n' < $d/environ 2>/dev/null | grep -q '^WEBOS_COMPOSITOR_MAIN=' || G=""
+            echo "${G:-$FULL}" ;;
+          *) tr '\0' '\n' < $d/environ 2>/dev/null | sed -n 's/^WEBOS_COMPOSITOR_GEOMETRY=//p' ;;
+        esac
         return
         ;;
     esac

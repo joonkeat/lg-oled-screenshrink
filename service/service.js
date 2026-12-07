@@ -208,11 +208,20 @@ function runningGeometry() {
   if (!pid) return null;
   try {
     var env = fs.readFileSync('/proc/' + pid + '/environ', 'utf8').split('\0');
+    if (isStarfish()) {
+      // webOS 4 ignores WEBOS_COMPOSITOR_GEOMETRY (2.6.0 may have left it set on a running
+      // compositor). Only our wrapper shrinks, so trust SCREENSHRINK_GEOMETRY together with
+      // WEBOS_COMPOSITOR_MAIN pointing at it; anything else is a full-size picture.
+      var g = null, main = null;
+      for (var j = 0; j < env.length; j++) {
+        if (env[j].indexOf(STARFISH_ENV + '=') === 0) g = env[j].slice(STARFISH_ENV.length + 1);
+        if (env[j].indexOf('WEBOS_COMPOSITOR_MAIN=') === 0) main = env[j].slice(22);
+      }
+      return (g && main === STARFISH_QML) ? g : FULL;
+    }
     for (var i = 0; i < env.length; i++) {
       if (env[i].indexOf('WEBOS_COMPOSITOR_GEOMETRY=') === 0) return env[i].slice(26);
-      if (env[i].indexOf(STARFISH_ENV + '=') === 0) return env[i].slice(STARFISH_ENV.length + 1);
     }
-    if (isStarfish()) return FULL;   // webOS 4 started without our wrapper
   } catch (e) { /* ignore */ }
   return null;
 }

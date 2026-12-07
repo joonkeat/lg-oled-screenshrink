@@ -2,6 +2,10 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.7.1 — 2026-12-07
+
+- **Fixed upgrading from 2.6.0 on webOS 4.** After 2.6.0, the display program can still be running with 2.6.0's size setting, which webOS 4 ignores. 2.7.0 mistook that for "already shrunk" and skipped the restart, so pressing Apply with the same border did nothing until a reboot. On webOS 4, ScreenShrink now only counts the picture as shrunk when its own wrapper is in use. Found from a B9 TV report by @LePovType64.
+
 ## 2.7.0 — 2026-12-07
 
 - **Shrinking now works on webOS 4 (2019 models such as B9 and C9)** ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2), [#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4)). The webOS 4 display program ignores every size setting, which is why 2.6.0 restarted the screen but nothing changed. ScreenShrink now points it at a small wrapper layout that loads LG's own layout, scaled into the smaller area with black bars around it. It only lives in memory, so a power cycle always brings back the normal picture. Verified on an LG B9 (webOS 4.10.2): home, menus and HDMI video all shrink. Thanks to @theobch for finding this and contributing the fix.
