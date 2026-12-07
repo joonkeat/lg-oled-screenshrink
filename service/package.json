@@ -1,6 +1,6 @@
 {
   "name": "org.homebrew.screenshrink.service",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "ScreenShrink root service",
   "main": "service.js"
 }

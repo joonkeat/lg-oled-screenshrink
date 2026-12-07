@@ -2,8 +2,8 @@
 # upstart-test.sh — check how an older webOS TV (webOS 3/4, upstart) can be told a smaller size.
 # Run as root over SSH:   sh upstart-test.sh
 #
-# Tries three ways of starting the display with a 90% picture. After each, the
-# ScreenShrink edge ruler is shown for 20 s: look whether it has a BLACK border.
+# Starts the display with ScreenShrink's webOS 4 method at 90%. The edge ruler is
+# then shown for 20 s: look whether it has a BLACK border.
 # The normal picture is always restored at the end (and on Ctrl-C).
 # If anything ever looks wrong: power the TV off and on — nothing here survives a restart.
 
@@ -40,6 +40,7 @@ ruler() {
 
 restore() {
   say "restoring the normal picture ..."
+  initctl unset-env -g WEBOS_COMPOSITOR_MAIN 2>/dev/null
   start_lsm
   luna-send -n 1 luna://com.webos.applicationManager/launch '{"id":"com.webos.app.home"}' >/dev/null 2>&1
   DIRTY=0
@@ -70,10 +71,25 @@ fi
 : > "$LOG"
 say "upstart-test on `grep -o '"webos_release"[^,]*' /var/run/nyx/os_info.json 2>/dev/null`"
 say "before: `lsm_env`"
-one A "size variable with ratio suffix"    WEBOS_COMPOSITOR_GEOMETRY=1728x972+0+0r0s1
-one B "size variable, plain"               WEBOS_COMPOSITOR_GEOMETRY=1728x972+0+0
-one C "window width/height variables"      STARFISH_WINDOW_WIDTH=1728 STARFISH_WINDOW_HEIGHT=972
+QML=/tmp/upstart-test-main.qml
+cat > "$QML" <<'QEOF'
+import QtQuick 2.4
+FocusScope {
+    id: shell
+    focus: true
+    Loader {
+        focus: true
+        x: shell.width * 0.05; y: shell.height * 0.05; width: shell.width; height: shell.height
+        transformOrigin: Item.TopLeft
+        scale: 0.9
+        source: "qrc:///YSM/main.qml"
+    }
+}
+QEOF
+initctl set-env -g WEBOS_COMPOSITOR_MAIN="$QML"
+one A "ScreenShrink 2.7 method: wrapper layout at 90% (WEBOS_COMPOSITOR_MAIN)"
+initctl unset-env -g WEBOS_COMPOSITOR_MAIN
 restore
 say ""
-say "Done. Please report for A, B and C: black border or not, and what looked odd."
+say "Done. Please report: black border or not, and what looked odd (black screen, nothing but the ruler, etc.)."
 say "Log: $LOG"
