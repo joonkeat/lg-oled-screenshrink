@@ -54,8 +54,8 @@ The edge ruler (lines every 10 px) and solid-colour test patterns help you measu
 | LG OLED55A1PTA (A1, 2021) | 6.5.3 (webOS 6) | Works: home, menus, live TV, Netflix, YouTube (my TV) |
 | LG OLED55C1PSA (C1, 2021) | webOS 6 | Works, confirmed by [u/marodr](https://www.reddit.com/user/marodr/) ([Reddit](https://www.reddit.com/r/LGOLED/s/gppZ2bMNtm)) |
 | LG OLED55CX6LA (CX, 2020) | webOS 5, firmware 04.63.25 | Works, confirmed by [@Mesyme](https://github.com/Mesyme); HDMI fixed in 2.5.0 ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)) |
-| LG OLED55B9SLA (B9, 2019) | webOS 4.10.2 | Works from 2.7.0, confirmed by [@theobch](https://github.com/theobch): home, menus, HDMI ([#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4)) |
-| LG OLED55C97LA (C9, 2019) | webOS 4.9.5 | Should work from 2.7.0, waiting for confirmation ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)) |
+| LG OLED55B9SLA (B9, 2019) | webOS 4.10.2 | Works, confirmed by [@theobch](https://github.com/theobch) and [@LePovType64](https://github.com/LePovType64) on 2.8.0: home, menus, HDMI ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2), [#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4)) |
+| LG OLED55C97LA (C9, 2019) | webOS 4.9.5 | Works, confirmed by [@bastiHST90](https://github.com/bastiHST90) on 2.8.0 ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)) |
 
 All TVs need root via the webOS Homebrew Channel, ideally with SSH enabled.
 
@@ -170,7 +170,7 @@ ScreenShrink only hides the damage; it doesn't stop it spreading.
 
 - [u/marodr](https://www.reddit.com/user/marodr/), for being the first to confirm ScreenShrink works on another model, an LG C1 55" (OLED55C1PSA)
 - [@theobch](https://github.com/theobch), for working out how to shrink the picture on webOS 4 and contributing it ([#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4))
-- [@bastiHST90](https://github.com/bastiHST90) and [@LePovType64](https://github.com/LePovType64), for patiently testing on their C9 and B9 and sending reports
+- [@bastiHST90](https://github.com/bastiHST90) (C9) and [@LePovType64](https://github.com/LePovType64) (B9), for patiently testing every webOS 4 build, sending detailed TV reports, and confirming that 2.8.0 works on their TVs
 - [@Mesyme](https://github.com/Mesyme), for testing on an LG CX and tracking down the HDMI position fix ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1))
 - Everyone on r/LGOLED who tested, reported back and shared their results
 - [webosbrew](https://www.webosbrew.org) and the openlgtv community, for the Homebrew Channel and for making rooted webOS TVs possible at all

@@ -16,7 +16,7 @@ description: |
   - Applies itself at every boot; a power cycle always restores the normal picture
   - Nothing on the system partition is modified
 
-  **Requires root.** Tested on LG A1, C1 (webOS 6), CX (webOS 5) and B9 (webOS 4).
+  **Requires root.** Tested on LG A1, C1 (webOS 6), CX (webOS 5), B9 and C9 (webOS 4).
   Source, docs and bug reports: https://github.com/joonkeat/lg-oled-screenshrink
 screenshots:
   - url: https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/docs/screenshots/1-main.png
