@@ -54,7 +54,7 @@ The edge ruler (lines every 10 px) and solid-colour test patterns help you measu
 | LG OLED55A1PTA (A1, 2021) | 6.5.3 (webOS 6) | Works: home, menus, live TV, Netflix, YouTube (my TV) |
 | LG OLED55C1PSA (C1, 2021) | webOS 6 | Works, confirmed by [u/marodr](https://www.reddit.com/user/marodr/) ([Reddit](https://www.reddit.com/r/LGOLED/s/gppZ2bMNtm)) |
 | LG OLED55CX6LA (CX, 2020) | webOS 5, firmware 04.63.25 | Works, confirmed by [@Mesyme](https://github.com/Mesyme); HDMI fixed in 2.5.0 ([#1](https://github.com/joonkeat/lg-oled-screenshrink/issues/1)) |
-| LG OLED55B9SLA (B9, 2019) | webOS 4.10.2 | Works, confirmed by [@theobch](https://github.com/theobch) and [@LePovType64](https://github.com/LePovType64) on 2.8.0: home, menus, HDMI ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2), [#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4)) |
+| LG OLED55B9SLA (B9, 2019) | webOS 4.10.2 | Works: home, menus, HDMI. Confirmed by [@theobch](https://github.com/theobch) (his fix) and [@LePovType64](https://github.com/LePovType64) (2.8.0) ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2), [#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4)) |
 | LG OLED55C97LA (C9, 2019) | webOS 4.9.5 | Works, confirmed by [@bastiHST90](https://github.com/bastiHST90) on 2.8.0 ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)) |
 
 All TVs need root via the webOS Homebrew Channel, ideally with SSH enabled.
