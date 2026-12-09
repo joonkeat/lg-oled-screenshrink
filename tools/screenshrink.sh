@@ -15,6 +15,7 @@
 #   sh screenshrink.sh off                 # full screen + stop ScreenShrink re-applying at boot
 #   sh screenshrink.sh on                  # allow ScreenShrink again and apply its saved size
 #   sh screenshrink.sh probe               # system details for debugging
+#   sh screenshrink.sh input-reset         # webOS 4: reconnect the Magic Remote after applying
 #   sh screenshrink.sh probe-app           # run while YouTube/Netflix plays: how it draws
 #   sh screenshrink.sh video-test          # run while YouTube plays: can its video window be moved?
 
@@ -184,6 +185,24 @@ case "$1" in
     } > "$OUT" 2>&1
     echo "Saved $OUT  (`wc -l < $OUT` lines). Send me that file."
     ;;
+  input-reset)
+    # For webOS 4: run when the Magic Remote pointer or Home button stopped working after
+    # applying a size. Restarts the TV's remote input services so they reconnect to the
+    # display. Worst case the remote stays unresponsive until the TV is turned off and on.
+    if ! command -v initctl >/dev/null 2>&1; then echo "This command is for webOS 3/4 (upstart) TVs."; exit 1; fi
+    JOBS=`initctl list 2>/dev/null | awk '{print $1}' | grep -iE '^(lginput|lginput2|mrcu|magicremote|cursor)' | sort -u`
+    if [ -z "$JOBS" ]; then
+      echo "No remote input jobs found. Please post this output:"
+      initctl list 2>/dev/null | grep -iE "input|mrcu|remote|cursor|hid"
+      exit 1
+    fi
+    for j in $JOBS; do
+      echo ">> restarting $j"
+      initctl restart "$j" 2>&1 || { initctl stop "$j"; initctl start "$j"; } 2>&1
+      sleep 3
+    done
+    echo "Done. Does the pointer move and click, and does Home work now? Please report which job names were listed above."
+    ;;
   probe)
     uname -a
     grep -o '"webos_release"[^,]*\|"product_id"[^,]*' /var/run/nyx/os_info.json /var/run/nyx/device_info.json 2>/dev/null
@@ -192,5 +211,5 @@ case "$1" in
     if command -v systemctl >/dev/null 2>&1; then systemctl status "$UNIT" --no-pager 2>&1 | head -n 6; else initctl status surface-manager 2>&1; fi
     tail -n 30 /tmp/screenshrink.log 2>/dev/null
     ;;
-  *) sed -n '2,20p' "$0" ;;
+  *) sed -n '2,21p' "$0" ;;
 esac

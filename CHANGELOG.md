@@ -2,6 +2,12 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.8.2 — 2026-12-09
+
+- **Known issue on webOS 4 (B9, C9):** right after you apply a size, the Magic Remote pointer can get stuck in the top-left corner, and the Home button can stop responding ([#5](https://github.com/joonkeat/lg-oled-screenshrink/issues/5), [#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). The shrink itself is fine: turning the TV off and on again with the remote brings the pointer back, and the shrink stays. It looks like the remote's input service doesn't reconnect when ScreenShrink restarts the display.
+- New `screenshrink.sh input-reset` command for webOS 4: reconnects the remote's input services without turning the TV off. It helps us find the right fix to build in.
+- The TV report now lists the remote input services, and no longer prints a harmless error when a process exits while the report is being collected.
+
 ## 2.8.1 — 2026-12-09
 
 - **Home button works again on webOS 4 (B9, C9)** while the picture is shrunk ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). On webOS 4, ScreenShrink wraps LG's home screen layout in its own, and LG's layout was no longer receiving key presses, including Home. The wrapper now hands keyboard focus to LG's layout. Thanks to @bastiHST90 for reporting it.

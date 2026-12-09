@@ -57,6 +57,8 @@ The edge ruler (lines every 10 px) and solid-colour test patterns help you measu
 | LG OLED55B9SLA (B9, 2019) | webOS 4.10.2 | Works: home, menus, HDMI. Confirmed by [@theobch](https://github.com/theobch) (his fix) and [@LePovType64](https://github.com/LePovType64) (2.8.0) ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2), [#4](https://github.com/joonkeat/lg-oled-screenshrink/pull/4)) |
 | LG OLED55C97LA (C9, 2019) | webOS 4.9.5 | Works, confirmed by [@bastiHST90](https://github.com/bastiHST90) on 2.8.0 ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)) |
 
+> **webOS 4 (2019 models): known issue.** Right after applying a size, the Magic Remote pointer may get stuck in the top-left corner and Home may stop working. Turn the TV off and on again with the remote and everything works, with the shrink kept. See [#5](https://github.com/joonkeat/lg-oled-screenshrink/issues/5).
+
 All TVs need root via the webOS Homebrew Channel, ideally with SSH enabled.
 
 Other LG OLEDs from 2019 onwards may well work, but I can't promise that. If you try it on another model, please open an issue and say how it went.
@@ -68,12 +70,12 @@ Other LG OLEDs from 2019 onwards may well work, but I can't promise that. If you
 
 ## Installing
 
-1. Download `com.joonkeat.screenshrink_2.8.1_all.ipk` from the `dist` folder.
+1. Download `com.joonkeat.screenshrink_2.8.2_all.ipk` from the `dist` folder.
 2. Copy it to the TV and install it:
    ```sh
-   scp com.joonkeat.screenshrink_2.8.1_all.ipk root@<tv-ip>:/tmp/
+   scp com.joonkeat.screenshrink_2.8.2_all.ipk root@<tv-ip>:/tmp/
    ssh root@<tv-ip> 'luna-send -i -f luna://com.webos.appInstallService/dev/install \
-     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/com.joonkeat.screenshrink_2.8.1_all.ipk\",\"subscribe\":true}"'
+     "{\"id\":\"com.ares.defaultName\",\"ipkUrl\":\"/tmp/com.joonkeat.screenshrink_2.8.2_all.ipk\",\"subscribe\":true}"'
    ```
    You can also install it with webOS Dev Manager or any other tool you normally use for homebrew `.ipk` files.
 3. Open **ScreenShrink** from the app list once. On first launch it asks the Homebrew Channel to give its background service root access. Do this again after every reinstall.

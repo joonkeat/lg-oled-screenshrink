@@ -53,7 +53,7 @@ FOUND=""
 for d in /proc/[0-9]*; do
   p=${d#/proc/}
   comm=`cat $d/comm 2>/dev/null`
-  cmd=`tr '\0' ' ' < $d/cmdline 2>/dev/null | cut -c1-150`
+  cmd=`tr '\0' ' ' 2>/dev/null < $d/cmdline | cut -c1-150`
   case "$comm $cmd" in
     *surface-manager*|*surfacemanager*|*LunaSysMgr*|*webos-compositor*)
       case "$cmd" in *screenshrink*|*collect-info*|*grep*|"") continue ;; esac
@@ -102,13 +102,22 @@ for f in /var/log/messages /tmp/var/log/messages; do
 done
 [ -f /home/root/.config/screenshrink/webos4-main.qml ] && { echo "--- webOS 4 wrapper in use"; head -n 3 /home/root/.config/screenshrink/webos4-main.qml; }
 
+sec "Input services (Magic Remote pointer and buttons)"
+if command -v initctl >/dev/null 2>&1; then
+  initctl list 2>/dev/null | grep -iE "input|mrcu|remote|cursor|hid|pointer|bluetooth" | head -n 20
+fi
+for d in /proc/[0-9]*; do
+  c=`tr '\0' ' ' 2>/dev/null < $d/cmdline | cut -c1-120`
+  case "$c" in *lginput*|*mrcu*|*magicremote*|*cursor*|*inputhook*|*bthid*) echo "pid ${d#/proc/}: $c";; esac
+done
+
 sec "ScreenShrink"
 [ -f "$SVCDIR/package.json" ] && grep '"version"' "$SVCDIR/package.json"
 cat /home/root/.config/screenshrink/config.json 2>/dev/null
 [ -f /home/root/.config/screenshrink/disable ] && echo "DISABLED by flag file"
 echo "--- service process"
 for d in /proc/[0-9]*; do
-  case "`tr '\0' ' ' < $d/cmdline 2>/dev/null`" in *screenshrink.service*) echo "pid ${d#/proc/} uid=`awk '/^Uid:/{print $2}' $d/status 2>/dev/null`";; esac
+  case "`tr '\0' ' ' 2>/dev/null < $d/cmdline`" in *screenshrink.service*) echo "pid ${d#/proc/} uid=`awk '/^Uid:/{print $2}' $d/status 2>/dev/null`";; esac
 done
 echo "--- log (last 40 lines)"
 tail -n 40 /tmp/screenshrink.log 2>/dev/null || echo "(no log)"
