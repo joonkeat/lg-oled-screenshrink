@@ -95,6 +95,13 @@ ls /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/eleva
 echo "init.d: `ls /var/lib/webosbrew/init.d 2>/dev/null | tr '\n' ' '`"
 echo "running as uid `id -u`"
 
+sec "Homebrew Channel failsafe and recent compositor messages"
+ls -la /var/luna/preferences/webosbrew_failsafe /tmp/webosbrew_startup 2>/dev/null
+for f in /var/log/messages /tmp/var/log/messages; do
+  [ -f "$f" ] && { echo "--- $f"; grep -iE "surface-manager|qml|YSM|keyfilter|Key_webOS_Home|failsafe" "$f" 2>/dev/null | tail -n 60 | cut -c1-220; }
+done
+[ -f /home/root/.config/screenshrink/webos4-main.qml ] && { echo "--- webOS 4 wrapper in use"; head -n 3 /home/root/.config/screenshrink/webos4-main.qml; }
+
 sec "ScreenShrink"
 [ -f "$SVCDIR/package.json" ] && grep '"version"' "$SVCDIR/package.json"
 cat /home/root/.config/screenshrink/config.json 2>/dev/null

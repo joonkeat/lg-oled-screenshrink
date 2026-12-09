@@ -264,12 +264,17 @@ function starfishQml(str) {
     '    property real gw: ' + a.w + ' * k',
     '    property real gh: ' + a.h + ' * k',
     '    Loader {',
+    '        id: ldr',
     '        focus: true',
     '        x: shell.gx; y: shell.gy; width: shell.width; height: shell.height',
     '        transformOrigin: Item.TopLeft',
     '        scale: shell.gw / shell.width',
     '        source: "qrc:///YSM/main.qml"',
+    // LG's layout handles the Home key itself; give it keyboard focus explicitly once
+    // loaded (and whenever the wrapper regains it), or Home stops working (#2, C9).
+    '        onLoaded: if (item) { item.focus = true; item.forceActiveFocus(); }',
     '    }',
+    '    onActiveFocusChanged: if (activeFocus && ldr.item) ldr.item.forceActiveFocus()',
     // Borders only (not a full black fill) so video punch-through inside the picture still shows.
     '    Rectangle { color: "black"; z: 10; x: 0; y: 0; width: shell.width; height: shell.gy }',
     '    Rectangle { color: "black"; z: 10; x: 0; y: shell.gy + shell.gh; width: shell.width; height: shell.height - y }',

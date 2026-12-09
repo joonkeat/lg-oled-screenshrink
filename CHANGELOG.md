@@ -2,6 +2,11 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.8.1 — 2026-12-09
+
+- **Home button works again on webOS 4 (B9, C9)** while the picture is shrunk ([#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). On webOS 4, ScreenShrink wraps LG's home screen layout in its own, and LG's layout was no longer receiving key presses, including Home. The wrapper now hands keyboard focus to LG's layout. Thanks to @bastiHST90 for reporting it.
+- The TV report now includes the Homebrew Channel failsafe state and recent display-related messages from the system log, to help with problems that happen during start-up.
+
 ## 2.8.0 — 2026-12-07
 
 - **New app ID: `com.joonkeat.screenshrink`** (was `org.homebrew.screenshrink`), ready for the Homebrew Channel catalogue.

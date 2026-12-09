@@ -1,14 +1,14 @@
 {
   "id": "com.joonkeat.screenshrink",
-  "version": "2.8.0",
+  "version": "2.8.1",
   "type": "web",
   "title": "ScreenShrink",
   "appDescription": "Hide damaged OLED panel edges by shrinking the picture",
   "iconUri": "https://raw.githubusercontent.com/joonkeat/lg-oled-screenshrink/main/assets/icon-512.png",
   "sourceUrl": "https://github.com/joonkeat/lg-oled-screenshrink",
   "rootRequired": true,
-  "ipkUrl": "com.joonkeat.screenshrink_2.8.0_all.ipk",
+  "ipkUrl": "com.joonkeat.screenshrink_2.8.1_all.ipk",
   "ipkHash": {
-    "sha256": "5afac769fb75bc618868d42579f06ec55cec9b91e57c2db205bd7da658128dfd"
+    "sha256": "edb54adc85149437a5709f927e71d6fdd26990d9abfac9de040752777637422c"
   }
 }
