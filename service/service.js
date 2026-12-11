@@ -43,6 +43,22 @@ var service = new Service(SERVICE_ID);
 var LEGACY_ID = 'org.homebrew.screenshrink';
 var LEGACY_DIR = '/media/developer/apps/usr/palm/applications/' + LEGACY_ID;
 
+/*
+ * webOS 4: restarting the display during the first minutes after power-on, while the
+ * Magic Remote is still being connected, leaves the pointer and buttons dead (#5, #2).
+ * Users found that applying 2-3 minutes after power-on works, so wait until then.
+ */
+var STARFISH_SETTLE_S = parseInt(process.env.SCREENSHRINK_SETTLE_S || '180', 10);
+
+function uptimeSeconds() {
+  try { return parseFloat(fs.readFileSync('/proc/uptime', 'utf8').split(' ')[0]) || 0; } catch (e) { return 0; }
+}
+
+function settleWait() {
+  if (!isStarfish()) return 0;
+  return Math.max(0, Math.ceil(STARFISH_SETTLE_S - uptimeSeconds()));
+}
+
 function legacyInstalled() {
   try { return fs.existsSync(LEGACY_DIR); } catch (e) { return false; }
 }
@@ -713,6 +729,10 @@ service.register('getConfig', function (message) {
 service.register('preview', function (message) {
   requireRoot().then(function () {
     if (state.busy) throw new Error('busy, try again in a few seconds');
+    var early = settleWait();
+    if (early > 0) {
+      throw new Error('please wait ' + early + ' more seconds: on this TV the Magic Remote can stop working if the picture is resized in the first 3 minutes after turning it on');
+    }
     var cfg = assign({}, state.config, pickConfig(message.payload || {}), { enabled: true });
     var want = geometryFor(cfg);
     if (!sane(want)) throw new Error('unsafe geometry ' + want);
@@ -802,6 +822,20 @@ service.register('boot', function (message) {
     if (runningGeometry() === want) {
       log('boot: compositor already at ' + want);
       return writeConfigd(want).then(function () { return { restarted: false }; });
+    }
+    var wait = settleWait();
+    if (wait > 0) {
+      if (state.bootTimer) return { scheduled: true, inSeconds: wait };
+      log('boot: webOS 4, applying ' + want + ' in ' + wait + ' s (after the remote has connected)');
+      state.bootTimer = setTimeout(function () {
+        state.bootTimer = null;
+        if (fs.existsSync(DISABLE_FLAG) || !state.config.enabled) return;
+        var w = geometryFor(state.config);
+        if (runningGeometry() === w) return;
+        log('boot: applying ' + w);
+        applyGeometry(w).catch(function () { /* logged */ });
+      }, wait * 1000);
+      return { scheduled: true, inSeconds: wait };
     }
     log('boot: applying ' + want);
     return applyGeometry(want).then(function (did) {

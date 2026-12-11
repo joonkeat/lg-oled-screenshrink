@@ -2,6 +2,15 @@
 
 All versions were developed and tested on an LG OLED55A1PTA running webOS 6.5.3.
 
+## 2.8.3 — 2026-12-11
+
+- **Magic Remote on webOS 4 (B9, C9): wait until the TV has settled** ([#5](https://github.com/joonkeat/lg-oled-screenshrink/issues/5), [#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). Restarting the display in the first minutes after power-on, while the remote is still being connected, left the pointer and buttons dead. Applying a few minutes later works fine. On webOS 4, ScreenShrink therefore:
+  - applies your size at boot **3 minutes after power-on**, instead of after about 10 seconds;
+  - asks you to wait if you press **Apply** within the first 3 minutes, and tells you how long.
+
+  Thanks to @mischaw78-eng and @bastiHST90 for the testing that pinned this down.
+- Removed `screenshrink.sh input-reset` from 2.8.2. Restarting the remote's input services made things worse, not better.
+
 ## 2.8.2 — 2026-12-09
 
 - **Known issue on webOS 4 (B9, C9):** right after you apply a size, the Magic Remote pointer can get stuck in the top-left corner, and the Home button can stop responding ([#5](https://github.com/joonkeat/lg-oled-screenshrink/issues/5), [#2](https://github.com/joonkeat/lg-oled-screenshrink/issues/2)). The shrink itself is fine: turning the TV off and on again with the remote brings the pointer back, and the shrink stays. It looks like the remote's input service doesn't reconnect when ScreenShrink restarts the display.
